@@ -322,8 +322,12 @@ static NSString * const kSIAppSortKey = @"SystemInfoAppSort";
                                                 timeStyle:NSDateFormatterShortStyle];
     }
     UIDevice *dev = UIDevice.currentDevice;
+    NSString *machine = si_string_sysctl("hw.machine") ?: dev.model;
+    NSString *displayModel = [machine isEqualToString:@"iPad15,3"]
+        ? [NSString stringWithFormat:@"iPad Air 11-inch (M3, Wi-Fi) · %@", machine]
+        : machine;
     self.deviceRows = @[
-        @[ @"Model", si_string_sysctl("hw.machine") ?: dev.model ],
+        @[ @"Model", displayModel ],
         @[ dev.systemName ?: @"iOS", [NSString stringWithFormat:@"%@ (%@)", dev.systemVersion,
                                        si_string_sysctl("kern.osversion") ?: @"?"] ],
         @[ @"Uptime", uptime ],
@@ -557,6 +561,7 @@ static NSString * const kSIAppSortKey = @"SystemInfoAppSort";
         c.textProperties.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
     }
     c.textProperties.numberOfLines = 0;
+    c.secondaryTextProperties.numberOfLines = 0;
     cell.contentConfiguration = c;
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
     cell.accessoryType = UITableViewCellAccessoryNone;
